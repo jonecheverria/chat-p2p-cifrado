@@ -1,0 +1,16 @@
+{
+  "name": "chat-p2p-cifrado",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/vendor-entry.js --bundle --format=esm --minify --outfile=public/vendor/trystero.js",
+    "start": "npx --yes serve public -l 8080"
+  },
+  "dependencies": {
+    "trystero": "0.27.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

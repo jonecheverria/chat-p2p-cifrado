@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Chat P2P cifrado</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="welcome" class="card">
+    <h1>Chat P2P cifrado</h1>
+    <p class="lead">
+      Sin servidores de mensajes: los navegadores se conectan directamente entre sí
+      y cada mensaje se cifra con una clave que solo conocen quienes tienen el enlace.
+    </p>
+    <form id="join-form">
+      <label for="name">Tu nombre</label>
+      <input id="name" maxlength="32" autocomplete="nickname" required autofocus>
+      <button id="join-btn" type="submit">Crear sala nueva</button>
+      <p id="join-hint" class="hint"></p>
+    </form>
+  </main>
+
+  <div id="chat" hidden>
+    <aside class="sidebar">
+      <h2>Participantes <span id="peer-count" class="badge">0</span></h2>
+      <ul id="peers"></ul>
+      <div class="me">
+        <div class="label">Tu huella</div>
+        <div id="my-fp" class="fp">…</div>
+        <p class="hint">Compárala con los demás por otro canal (en persona, por llamada) para descartar suplantaciones.</p>
+      </div>
+    </aside>
+
+    <section class="main">
+      <header>
+        <div>
+          <div class="title">🔒 Sala cifrada</div>
+          <div id="status" class="status"></div>
+        </div>
+        <div class="actions">
+          <button id="copy-link" type="button">Copiar enlace de invitación</button>
+          <button id="leave" type="button" class="secondary">Salir</button>
+        </div>
+      </header>
+
+      <div id="messages" aria-live="polite"></div>
+      <div id="typing" class="typing" aria-live="polite"></div>
+
+      <form id="send-form">
+        <textarea id="input" rows="1" placeholder="Escribe un mensaje… (Mayús+Enter para salto de línea)" maxlength="4000"></textarea>
+        <button type="submit">Enviar</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
