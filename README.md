@@ -2,6 +2,8 @@
 
 Chat de grupo en el navegador, cifrado de extremo a extremo y sin servidor de mensajes.
 
+**Pruébalo:** https://jonecheverria.github.io/chat-p2p-cifrado/
+
 ## Uso
 
 ```sh
