@@ -42,8 +42,21 @@ archivos: nunca ve el secreto (va en el `#` del enlace) ni los mensajes.
 - La clave de sala es fija, así que no hay *forward secrecy* entre mensajes
   (las sesiones DTLS sí la tienen).
 - Con NAT muy restrictivos (algunas redes móviles o corporativas) la conexión
-  directa puede fallar; haría falta un servidor TURN (`turnConfig`).
+  directa puede fallar: configura un servidor TURN (ver abajo).
 - Una malla completa funciona bien hasta unas decenas de participantes.
+
+## Servidor TURN (opcional)
+
+Si dos participantes no consiguen conectar, abre **Opciones de conexión** en la
+pantalla de inicio e indica la URL, el usuario y la contraseña de un servidor TURN
+(propio con [coturn](https://github.com/coturn/coturn), o de un proveedor como
+Metered, Twilio o Cloudflare). Basta con que lo configure uno de los dos.
+
+- El TURN solo reenvía tráfico DTLS cifrado: no puede leer los mensajes.
+- La configuración se guarda solo en ese navegador (`localStorage`) y no viaja
+  en el enlace de invitación.
+- **Usar siempre el TURN** fuerza que todo pase por el relé, de modo que los demás
+  participantes no ven tu IP (a cambio de algo más de latencia).
 
 ## Desarrollo
 

@@ -22,7 +22,13 @@ const els = {
   messages: $('#messages'),
   typing: $('#typing'),
   sendForm: $('#send-form'),
-  input: $('#input')
+  input: $('#input'),
+  netOpts: $('#net-opts'),
+  turnUrls: $('#turn-urls'),
+  turnUser: $('#turn-user'),
+  turnPass: $('#turn-pass'),
+  turnOnly: $('#turn-only'),
+  turnError: $('#turn-error')
 }
 
 let room = null
@@ -61,10 +67,60 @@ window.addEventListener('hashchange', () => {
   if (!room) renderWelcome()
 })
 
+// ---------- Servidor TURN (opcional, solo en este navegador) ----------
+
+const TURN_KEY = 'chat-turn'
+let net = {urls: [], username: '', credential: '', relayOnly: false}
+
+function loadNetOpts() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TURN_KEY))
+    if (saved && Array.isArray(saved.urls)) net = {...net, ...saved}
+  } catch {}
+  els.turnUrls.value = net.urls.join(' ')
+  els.turnUser.value = net.username
+  els.turnPass.value = net.credential
+  els.turnOnly.checked = net.relayOnly
+  if (net.urls.length) els.netOpts.open = true
+}
+
+// Lee y valida el formulario. Devuelve un mensaje de error o null.
+function readNetOpts() {
+  const urls = els.turnUrls.value.split(/[\s,]+/).filter(Boolean)
+  const bad = urls.find(u => !/^turns?:[^\s]+$/i.test(u))
+  if (bad) return `«${bad}» no es una URL TURN válida (debe empezar por turn: o turns:).`
+  const username = els.turnUser.value.trim()
+  const credential = els.turnPass.value
+  const relayOnly = els.turnOnly.checked
+  if (urls.length && (!username || !credential)) return 'El servidor TURN necesita usuario y contraseña.'
+  if (relayOnly && !urls.length) return 'Para usar siempre el TURN, indica antes un servidor.'
+  net = {urls, username, credential, relayOnly}
+  if (urls.length) localStorage.setItem(TURN_KEY, JSON.stringify(net))
+  else localStorage.removeItem(TURN_KEY)
+  return null
+}
+
+function rtcOptions() {
+  if (!net.urls.length) return {}
+  const opts = {turnConfig: [{urls: net.urls, username: net.username, credential: net.credential}]}
+  // Solo candidatos de relé: los demás pares nunca ven nuestra IP, solo la del TURN.
+  if (net.relayOnly) opts.rtcConfig = {iceTransportPolicy: 'relay'}
+  return opts
+}
+
+loadNetOpts()
+
 els.joinForm.addEventListener('submit', async e => {
   e.preventDefault()
   myName = els.name.value.trim().slice(0, MAX_NAME)
   if (!myName) return
+  const netError = readNetOpts()
+  els.turnError.textContent = netError ?? ''
+  els.turnError.hidden = !netError
+  if (netError) {
+    els.netOpts.open = true
+    return
+  }
   localStorage.setItem('chat-name', myName)
 
   let secret = secretFromHash()
@@ -93,7 +149,8 @@ async function enterRoom(secret) {
       appId: APP_ID,
       password: derived.password,
       identity: 'none', // identidad efímera: no se guarda ninguna clave en el navegador
-      maxReceiveBytes: 64 * 1024
+      maxReceiveBytes: 64 * 1024,
+      ...rtcOptions()
     },
     derived.roomId
   )
@@ -103,13 +160,20 @@ async function enterRoom(secret) {
   els.chat.hidden = false
   setStatus('Buscando pares…')
   systemMsg('Has entrado en la sala cifrada. Comparte el enlace de invitación por un canal de confianza.')
+  if (net.relayOnly) systemMsg('Todo el tráfico pasa por tu servidor TURN: los demás no ven tu IP.')
+  else if (net.urls.length) systemMsg('Servidor TURN configurado como respaldo si falla la conexión directa.')
 
   room.onError(err => {
     console.warn('[trystero]', err)
     if (err.code === 'relay-failed') setStatus('Sin conexión con los relés de señalización')
     else if (err.code === 'decrypt-failed') systemMsg('Un par con un secreto distinto intentó conectarse.')
     else if (err.code === 'peer-connect-failed')
-      systemMsg('No se pudo conectar directamente con un par (NAT restrictivo).')
+      systemMsg(
+        err.turnConfigured
+          ? 'No se pudo conectar con un par ni a través del TURN: revisa la URL, el usuario y la contraseña.'
+          : 'No se pudo conectar directamente con un par (NAT restrictivo). ' +
+              'Configurar un servidor TURN en «Opciones de conexión» suele resolverlo.'
+      )
   })
 
   room.onUserJoin(async ({userId}) => {
@@ -365,7 +429,8 @@ function renderPeers() {
   setStatus(
     peers.size === 0
       ? 'Esperando a otros pares…'
-      : `Conectado de forma directa con ${peers.size} ${peers.size === 1 ? 'par' : 'pares'}`
+      : `Conectado ${net.relayOnly ? 'a través del TURN' : 'de forma directa'} con ` +
+          `${peers.size} ${peers.size === 1 ? 'par' : 'pares'}`
   )
 }
 

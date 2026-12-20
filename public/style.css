@@ -59,6 +59,11 @@ input:focus, textarea:focus { border-color: var(--accent); }
 .lead { color: var(--muted); margin: 0 0 1.5rem; }
 #join-form { display: flex; flex-direction: column; gap: 0.6rem; }
 #join-form label { font-size: 0.85rem; color: var(--muted); }
+#net-opts { margin-top: 0.5rem; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+#net-opts summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; }
+#net-opts > :not(summary) { display: block; margin-top: 0.5rem; }
+#net-opts input:not([type]), #net-opts input[type=password] { width: 100%; margin-top: 0.25rem; }
+#join-form label.check { display: flex; gap: 0.5rem; align-items: center; color: var(--text); }.hint.error { color: #e0a96d; }
 
 /* Chat */
 #chat { display: grid; grid-template-columns: 260px 1fr; height: 100%; }

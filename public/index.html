@@ -23,6 +23,25 @@
       <input id="name" maxlength="32" autocomplete="nickname" required autofocus>
       <button id="join-btn" type="submit">Crear sala nueva</button>
       <p id="join-hint" class="hint"></p>
+
+      <details id="net-opts">
+        <summary>Opciones de conexión (servidor TURN)</summary>
+        <p class="hint">
+          Si la conexión directa falla (redes móviles o corporativas), un servidor TURN
+          reenvía el tráfico. Solo ve datos cifrados. Se guarda únicamente en este navegador.
+        </p>
+        <label for="turn-urls">URL del servidor</label>
+        <input id="turn-urls" placeholder="turns:turn.ejemplo.com:443?transport=tcp" spellcheck="false" autocomplete="off">
+        <label for="turn-user">Usuario</label>
+        <input id="turn-user" spellcheck="false" autocomplete="off">
+        <label for="turn-pass">Contraseña</label>
+        <input id="turn-pass" type="password" autocomplete="off">
+        <label class="check">
+          <input id="turn-only" type="checkbox">
+          Usar siempre el TURN (oculta tu IP a los demás participantes)
+        </label>
+        <p id="turn-error" class="hint error" hidden></p>
+      </details>
     </form>
   </main>
 
